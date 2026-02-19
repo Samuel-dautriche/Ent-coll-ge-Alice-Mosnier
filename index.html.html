@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduConnect — ENT Scolaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b3e;--navy2:#162554;--blue:#1d4ed8;--blues:#3b82f6;--acc:#06b6d4;--sky:#e0f2fe;--skyl:#f0f9ff;--g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;--g600:#475569;--g700:#334155;--g800:#1e293b;--grn:#16a34a;--grnl:#dcfce7;--org:#d97706;--orgl:#fef3c7;--red:#dc2626;--redl:#fee2e2;--pur:#7c3aed;--purl:#ede9fe;--sw:258px;--hh:60px;--r:10px;--rs:7px;--sh:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.05)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--g300);border-radius:99px}
+#ls{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(145deg,var(--navy) 0%,var(--navy2) 55%,#0f3460 100%);position:relative;overflow:hidden}
+#ls::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(6,182,212,.15),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(29,78,216,.2),transparent 50%)}
+#ls::after{content:'';position:absolute;inset:0;opacity:.04;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,#fff 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#fff 40px)}
+.lcard{background:rgba(255,255,255,.97);border-radius:20px;padding:44px;width:420px;box-shadow:0 32px 80px rgba(0,0,0,.35);position:relative;z-index:1;animation:fUp .4s ease}
+@keyframes fUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.lbrand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.lbrand-ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--acc));display:flex;align-items:center;justify-content:center;font-size:22px}
+.lbrand-nm{font-size:22px;font-weight:800;color:var(--navy);line-height:1.1}
+.lbrand-sb{font-size:12px;color:var(--g400);font-weight:400}
+.lschool{background:var(--skyl);border:1px solid var(--sky);border-radius:var(--rs);padding:11px 14px;margin-bottom:24px;font-size:13px;color:var(--blue);font-weight:600}
+.lfield{margin-bottom:14px}
+.lfield label{display:block;font-size:12px;font-weight:700;color:var(--g500);margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.lfield input{width:100%;padding:11px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:14px;color:var(--g800);outline:none;transition:.2s;background:var(--g50)}
+.lfield input:focus{border-color:var(--blues);background:white;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.lfield input.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.lerr{font-size:12px;color:var(--red);font-weight:600;margin-bottom:14px;display:none;background:var(--redl);padding:9px 12px;border-radius:var(--rs);border:1px solid #fca5a5}
+.lerr.show{display:block}
+.lbtn{width:100%;padding:12px;border:none;border-radius:var(--rs);background:linear-gradient(135deg,var(--blue),var(--navy2));color:white;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.lbtn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(29,78,216,.35)}
+.lfoot{text-align:center;margin-top:16px;font-size:11px;color:var(--g400)}
+#app{display:none}
+#app.on{display:flex;min-height:100vh}
+.sb{width:var(--sw);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;overflow:hidden}
+.sb::before{content:'';position:absolute;bottom:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.12),transparent 70%);pointer-events:none}
+.sbh{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-brand{display:flex;align-items:center;gap:10px}
+.sb-logo{width:34px;height:34px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,var(--blues),var(--acc));display:flex;align-items:center;justify-content:center;font-size:17px}
+.sb-bname{font-size:15px;font-weight:800;color:white;line-height:1.15}
+.sb-bname span{display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,.4)}
+.sbuser{margin:12px;padding:11px 12px;border-radius:var(--rs);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sbav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:white;flex-shrink:0}
+.sbnm{font-size:13px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbrl{font-size:11px;color:rgba(255,255,255,.45)}
+.sbnav{flex:1;overflow-y:auto;padding:6px 10px}
+.sbsec{margin-bottom:4px}
+.sbsl{font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;padding:10px 8px 4px}
+.sbit{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);transition:.15s;margin-bottom:1px;position:relative}
+.sbit:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.sbit.act{background:rgba(29,78,216,.35);color:white;font-weight:600}
+.sbit.act::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--acc);border-radius:0 3px 3px 0}
+.sbic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sbbdg{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;min-width:18px;text-align:center}
+.sbft{padding:12px;border-top:1px solid rgba(255,255,255,.07)}
+.sbout{width:100%;padding:9px;border-radius:var(--rs);border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-family:inherit;font-size:13px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.sbout:hover{background:rgba(220,38,38,.2);border-color:rgba(220,38,38,.3);color:#fca5a5}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--hh);background:white;border-bottom:1px solid var(--g200);display:flex;align-items:center;padding:0 24px;gap:14px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--g100)}
+.tbt{font-size:16px;font-weight:700;color:var(--g800);flex:1}
+.tbt small{font-size:12px;font-weight:400;color:var(--g400);margin-left:8px}
+.tbbtn{width:36px;height:36px;border-radius:var(--rs);border:1.5px solid var(--g200);background:white;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.2s;position:relative;color:var(--g600)}
+.tbbtn:hover{background:var(--g50)}
+.tbnd{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid white;display:none}
+.tbact{padding:8px 16px;border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--g200);background:white;color:var(--g700);transition:.2s;display:flex;align-items:center;gap:6px}
+.tbact:hover{border-color:var(--blues);color:var(--blue)}
+.cnt{flex:1;padding:24px;overflow-y:auto}
+.pg{display:none;animation:fIn .2s ease}.pg.on{display:block}
+@keyframes fIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.stats{display:grid;gap:14px;margin-bottom:20px}
+.s4{grid-template-columns:repeat(4,1fr)}.s3{grid-template-columns:repeat(3,1fr)}.s2{grid-template-columns:1fr 1fr}
+.stc{background:white;border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);border:1px solid var(--g100);position:relative;overflow:hidden}
+.stc::after{content:attr(data-e);position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:34px;opacity:.1}
+.stlb{font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.stvl{font-size:26px;font-weight:800;line-height:1}
+.stsb{font-size:11px;color:var(--g400);margin-top:3px}
+.stc-b .stvl{color:var(--blue)}.stc-g .stvl{color:var(--grn)}.stc-o .stvl{color:var(--org)}.stc-r .stvl{color:var(--red)}
+.card{background:white;border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--g100);overflow:hidden;margin-bottom:16px}
+.ch{padding:15px 18px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.cht{font-size:14px;font-weight:700;color:var(--g700)}
+.cb{padding:18px}.cb0{padding:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gmsg{display:grid;grid-template-columns:275px 1fr;gap:16px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.07em;padding:10px 14px;text-align:left;background:var(--g50);border-bottom:1px solid var(--g200)}
+.tbl td{padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--g100);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--g50)}
+.bd{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.bb{background:var(--skyl);color:var(--blue)}.bg{background:var(--grnl);color:var(--grn)}.bo{background:var(--orgl);color:var(--org)}.br{background:var(--redl);color:var(--red)}.bp{background:var(--purl);color:var(--pur)}.bx{background:var(--g100);color:var(--g600)}
+.fr{display:grid;gap:12px;margin-bottom:14px}
+.fr2{grid-template-columns:1fr 1fr}.fr3{grid-template-columns:1fr 1fr 1fr}.fr4{grid-template-columns:1fr 1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.06em}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:13.5px;color:var(--g800);outline:none;transition:.2s;background:white;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blues);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.fg textarea{resize:vertical;min-height:80px}
+.btn{padding:9px 18px;border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.bsm{padding:6px 12px;font-size:12px}.bxs{padding:4px 9px;font-size:11px}
+.btnp{background:var(--blue);color:white}.btnp:hover{background:var(--navy2);transform:translateY(-1px)}
+.btng{background:var(--grn);color:white}.btng:hover{background:#15803d}
+.btnd{background:var(--red);color:white}.btnd:hover{background:#b91c1c}
+.btno{background:var(--org);color:white}
+.btnl{background:white;color:var(--g700);border:1.5px solid var(--g200)}.btnl:hover{border-color:var(--blues);color:var(--blue);background:var(--skyl)}
+.bgh{background:transparent;color:var(--blues);font-size:12px;border:none;padding:0;cursor:pointer;font-family:inherit;font-weight:600}.bgh:hover{text-decoration:underline}
+.qas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.qa{padding:9px 16px;background:white;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:13px;font-weight:500;color:var(--g700);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px;box-shadow:var(--sh)}
+.qa:hover{border-color:var(--blues);color:var(--blue);transform:translateY(-1px)}
+.edtw{overflow-x:auto}
+.edtg7{display:grid;grid-template-columns:52px repeat(7,1fr);gap:2px;min-width:700px}
+.edtdh{font-size:11px;font-weight:700;color:var(--g500);text-align:center;padding:7px 4px;background:var(--g100);border-radius:5px}
+.edtdh.we{background:linear-gradient(135deg,#fef3c722,#fef3c711);border:1px solid #fcd34d44;color:var(--org)}
+.we-label{font-size:9px;display:block;font-weight:800;letter-spacing:.05em}
+.edth{font-size:10px;color:var(--g400);font-family:'JetBrains Mono',monospace;padding:4px 6px 0;display:flex;align-items:flex-start;justify-content:flex-end}
+.edtc{height:50px;background:var(--g100);border-radius:6px;position:relative;overflow:hidden;transition:.15s}
+.edtc.ed{cursor:pointer}.edtc.ed:hover{box-shadow:inset 0 0 0 2px var(--blues);background:var(--skyl)}
+.edtc.fl{background:var(--skyl);border-left:3px solid var(--blues);cursor:pointer}.edtc.fl:hover{opacity:.85}
+.edtc.absent-c{background:#fef2f2;border-left-color:var(--red)!important;opacity:.75}
+.edtc.deplaced{background:#fef3c7;border-left:3px dashed var(--org)!important}
+.cc-math{background:#f0fdf4;border-left:3px solid var(--grn)!important}
+.cc-fr{background:#fff7ed;border-left:3px solid var(--org)!important}
+.cc-hist{background:#fdf4ff;border-left:3px solid var(--pur)!important}
+.cc-phys{background:var(--skyl);border-left:3px solid var(--acc)!important}
+.cc-eps{background:#fef2f2;border-left:3px solid var(--red)!important}
+.cc-ang{background:#fefce8;border-left:3px solid #ca8a04!important}
+.edtcn{font-size:10px;font-weight:700;color:var(--g700);padding:5px 7px 1px;line-height:1.2}
+.edtcs{font-size:9px;color:var(--g500);padding:0 7px;line-height:1.3}
+.tag-abs{font-size:8px;background:var(--red);color:white;padding:1px 4px;border-radius:3px}
+.tag-dep{font-size:8px;background:var(--org);color:white;padding:1px 4px;border-radius:3px}
+.apit{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:var(--rs);border:1.5px solid var(--g100);margin-bottom:6px}
+.apn{font-size:11px;color:var(--g400);width:22px;font-family:'JetBrains Mono',monospace}
+.apnm{flex:1;font-size:13.5px;font-weight:500}
+.apbtns{display:flex;gap:5px}
+.apb{padding:5px 11px;border-radius:6px;border:1.5px solid var(--g200);font-size:11px;font-weight:700;cursor:pointer;background:white;font-family:inherit;transition:.15s;color:var(--g500)}
+.apb.p{border-color:var(--grn);background:var(--grnl);color:var(--grn)}
+.apb.a{border-color:var(--red);background:var(--redl);color:var(--red)}
+.apb.r{border-color:var(--org);background:var(--orgl);color:var(--org)}
+.msgl{display:flex;flex-direction:column}
+.msgit{display:flex;align-items:center;gap:11px;padding:12px 16px;cursor:pointer;transition:.15s;border-bottom:1px solid var(--g100)}
+.msgit:last-child{border-bottom:none}.msgit:hover{background:var(--g50)}.msgit.unr{background:var(--skyl)}
+.msgit.unr .mf{font-weight:700;color:var(--navy)}
+.mav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:white;flex-shrink:0}
+.mf{font-size:13px;font-weight:500;color:var(--g700)}
+.mpr{font-size:12px;color:var(--g400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.mt{font-size:11px;color:var(--g400);margin-left:auto;flex-shrink:0}
+.mth{padding:14px;overflow-y:auto;max-height:310px;display:flex;flex-direction:column;gap:12px}
+.mbub{max-width:88%}
+.mbh{font-size:11px;color:var(--g400);margin-bottom:4px}
+.mbb{background:var(--g100);border-radius:10px 10px 10px 2px;padding:11px 14px;font-size:13px;color:var(--g700);line-height:1.6;display:inline-block}
+.mbub.sent{align-self:flex-end;text-align:right}
+.mbub.sent .mbh{text-align:right}
+.mbub.sent .mbb{background:var(--skyl);border-radius:10px 10px 2px 10px;color:var(--blue)}
+.msgcmp{padding:12px 16px;border-top:1px solid var(--g200);display:flex;flex-direction:column;gap:9px}
+.msgcmp textarea{padding:10px 12px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:13px;resize:none;height:70px;outline:none}
+.msgcmp textarea:focus{border-color:var(--blues)}
+.noit{display:flex;gap:11px;padding:12px 14px;border-radius:var(--rs);border:1px solid var(--g100);margin-bottom:7px;background:white;align-items:flex-start}
+.nodt{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.notx{flex:1;font-size:13px;color:var(--g700);line-height:1.5}
+.notm{font-size:11px;color:var(--g400);flex-shrink:0;white-space:nowrap}
+.ac{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--rs);border:1px solid var(--g100);margin-bottom:7px;background:white}
+.acd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.acdate{font-size:11px;color:var(--g400);font-family:'JetBrains Mono',monospace;min-width:82px}
+.aci{flex:1}.acn{font-size:13.5px;font-weight:600}.acdt{font-size:11.5px;color:var(--g400);margin-top:1px}
+.pb{margin-bottom:12px}
+.pbl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;color:var(--g700)}
+.pbt{background:var(--g200);border-radius:99px;height:6px;overflow:hidden}
+.pbf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--acc))}
+.ib{border-radius:var(--rs);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.ib-b{background:var(--skyl);border:1px solid var(--sky);color:var(--blue)}
+.ib-o{background:var(--orgl);border:1px solid #fcd34d;color:var(--org)}
+.ib-r{background:var(--redl);border:1px solid #fca5a5;color:var(--red)}
+.ib-g{background:var(--grnl);border:1px solid #86efac;color:var(--grn)}
+.em{text-align:center;padding:40px 20px}
+.emic{font-size:38px;margin-bottom:10px;opacity:.35}
+.emt{font-size:14px;font-weight:600;color:var(--g400)}
+.ems{font-size:12px;color:var(--g300);margin-top:3px}
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;animation:fIn .15s ease}
+.mod{background:white;border-radius:14px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.modh{padding:18px 22px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.modht{font-size:15px;font-weight:700}
+.modcl{background:none;border:none;font-size:20px;cursor:pointer;color:var(--g400);line-height:1}
+.modb{padding:22px}
+.modf{padding:14px 22px;border-top:1px solid var(--g100);display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--navy);color:white;padding:12px 18px;border-radius:var(--r);font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:tIn .3s ease;max-width:340px}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-out{animation:tOut .3s ease forwards}
+@keyframes tOut{to{opacity:0;transform:translateX(20px)}}
+.toast.s{background:var(--grn)}.toast.e{background:var(--red)}.toast.w{background:var(--org)}
+.buls{border:1px solid var(--g200);border-radius:var(--rs);overflow:hidden;margin-bottom:14px}
+.bulsh{background:var(--navy);color:white;padding:9px 15px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.bulrw{display:grid;grid-template-columns:2fr 80px 80px 3fr;border-bottom:1px solid var(--g100)}
+.bulrw:last-child{border-bottom:none}
+.bulc{padding:10px 13px;font-size:13px}
+.bulc.hd{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;background:var(--g50);letter-spacing:.06em}
+.bulft{background:var(--skyl);border:1px solid var(--sky);border-radius:var(--rs);padding:16px;display:flex;gap:28px;align-items:flex-start;margin-top:14px}
+.bflb{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.bfvl{font-size:24px;font-weight:800;color:var(--blue)}
+.profabs-panel{background:var(--redl);border:1px solid #fca5a5;border-radius:var(--rs);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+@media(max-width:900px){.s4,.s3{grid-template-columns:1fr 1fr}.g2,.gmsg{grid-template-columns:1fr}.fr3,.fr4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="ls">
+  <div class="lcard">
+    <div class="lbrand"><div class="lbrand-ic">🎓</div><div><div class="lbrand-nm">EduConnect</div><div class="lbrand-sb">Espace Numérique de Travail</div></div></div>
+    <div class="lschool">🏫 &nbsp;Lycée Jean Moulin — ENT EduConnect</div>
+    <div class="lfield"><label>Identifiant</label><input type="text" id="lid" placeholder="Votre identifiant" autocomplete="username"></div>
+    <div class="lfield"><label>Mot de passe</label><input type="password" id="lpw" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="lerr" id="lerr"></div>
+    <button class="lbtn" onclick="doLogin()">🔐 &nbsp;Connexion sécurisée</button>
+    <div class="lfoot">Connexion chiffrée SSL · Hébergement France 🇫🇷 · Conforme RGPD</div>
+  </div>
+</div>
+<div id="app">
+  <aside class="sb">
+    <div class="sbh"><div class="sb-brand"><div class="sb-logo">🎓</div><div><div class="sb-bname">EduConnect<span>ENT Scolaire</span></div></div></div></div>
+    <div class="sbuser"><div class="sbav" id="sbAv">?</div><div><div class="sbnm" id="sbNm">—</div><div class="sbrl" id="sbRl">—</div></div></div>
+    <nav class="sbnav" id="sbnav"></nav>
+    <div class="sbft"><button class="sbout" onclick="doLogout()">🚪 &nbsp;Déconnexion</button></div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="tbt" id="tbt">— <small id="tbsub"></small></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="tbbtn" onclick="goPage('notifications')" title="Notifications">🔔<span class="tbnd" id="ndot"></span></button>
+        <button class="tbbtn" onclick="toast('Recherche — disponible en version avancée','','')">🔍</button>
+        <button class="tbact" onclick="xpdf()">⬇️ Export PDF</button>
+      </div>
+    </div>
+    <div class="cnt" id="cnt"></div>
+  </div>
+</div>
+<div id="tbox"></div>
+<script>
+// ══ SUPABASE CONFIG ══
+const SB_URL='https://jxjlxpzraymyfmzjipit.supabase.co';
+const SB_KEY='sb_publishable_VHitA2pMaP7SM6cSTYI4Vw_in79AdLb';
+async function sb(table,method='GET',body=null,filter=''){
+  const res=await fetch(`${SB_URL}/rest/v1/${table}${filter}`,{
+    method,headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':method==='POST'?'return=representation':''},
+    body:body?JSON.stringify(body):null
+  });
+  if(!res.ok){const e=await res.text();console.error('SB error:',e);return null}
+  if(method==='DELETE'||res.status===204)return true;
+  return res.json();
+}
+async function sbGet(t,f=''){return await sb(t,'GET',null,f)||[]}
+async function sbPost(t,d){return await sb(t,'POST',d)}
+async function sbPatch(t,f,d){return await sb(t,'PATCH',d,f)}
+async function sbDelete(t,f){return await sb(t,'DELETE',null,f)}
+
+// Cache local (rechargé depuis Supabase)
+const DB={comptes:[],edt:{},absences:[],notes:[],devoirs:[],messages:[],sanctions:[],convocations:[],bulletins:[],notifs:[],profsAbsents:[],coursDeplaces:[]};
+
+async function loadDB(){
+  const [comptes,absences,notes,devoirs,messages,sanctions,convocations,bulletins,notifs,edtRows,pa,cd]=await Promise.all([
+    sbGet('comptes'),sbGet('absences'),sbGet('notes'),sbGet('devoirs'),
+    sbGet('messages'),sbGet('sanctions'),sbGet('convocations'),sbGet('bulletins'),
+    sbGet('notifs'),sbGet('edt'),sbGet('profs_absents'),sbGet('cours_deplaces')
+  ]);
+  DB.comptes=comptes||[];DB.absences=absences||[];DB.notes=notes||[];
+  DB.devoirs=devoirs||[];DB.sanctions=sanctions||[];DB.convocations=convocations||[];
+  DB.bulletins=bulletins||[];DB.notifs=notifs||[];DB.profsAbsents=pa||[];DB.coursDeplaces=cd||[];
+  // Reconstituer EDT objet {classe: [{jour,heure,mat,prof,salle,col}]}
+  DB.edt={};
+  (edtRows||[]).forEach(r=>{if(!DB.edt[r.classe])DB.edt[r.classe]=[];DB.edt[r.classe].push({jour:r.jour,heure:r.heure,mat:r.mat,prof:r.prof,salle:r.salle,col:r.col,uid:r.uid})});
+  // Mapper champs DB → champs JS pour messages
+  DB.messages=(messages||[]).map(m=>({...m,deRole:m.de_role,deNom:m.de_nom,aRole:m.a_role,replies:m.replies||[]}));
+  // Mapper notes
+  DB.notes=(notes||[]).map(n=>({...n,eleveId:n.eleve_id,eName:n.e_name}));
+  DB.bulletins=(bulletins||[]).map(b=>({...b,eleveId:b.eleve_id,eName:b.e_name}));
+  DB.profsAbsents=(pa||[]).map(p=>({...p,profNom:p.prof_nom}));
+  DB.coursDeplaces=(cd||[]).map(d=>({...d,classeOrig:d.classe_orig,jourOrig:d.jour_orig,heureOrig:d.heure_orig,jourNouv:d.jour_nouv,heureNouv:d.heure_nouv}));
+}
+const RC={
+  direction:{label:'Direction',icon:'🏛️',av:'D',name:'Proviseur',col:'#1d4ed8',nav:[
+    {sec:'Principal',items:[{id:'dashboard',ic:'📊',lb:'Tableau de bord'},{id:'stats',ic:'📈',lb:'Statistiques'}]},
+    {sec:'Administration',items:[{id:'comptes',ic:'👥',lb:'Comptes utilisateurs'},{id:'edt',ic:'📅',lb:'Emplois du temps'},{id:'profsabsents',ic:'🔴',lb:'Profs absents / Déplacements'},{id:'absences',ic:'📋',lb:'Absences & Retards'},{id:'sanctions',ic:'⚠️',lb:'Sanctions'}]},
+    {sec:'Communication',items:[{id:'messages',ic:'✉️',lb:'Messagerie'},{id:'convocations',ic:'📨',lb:'Convocations'}]},
+    {sec:'Pédagogie',items:[{id:'bulletins',ic:'📄',lb:'Bulletins'},{id:'notifications',ic:'🔔',lb:'Notifications'}]}
+  ]},
+  professeur:{label:'Professeur',icon:'📚',av:'P',name:'Professeur',col:'#16a34a',nav:[
+    {sec:'Principal',items:[{id:'dashboard',ic:'📊',lb:'Tableau de bord'},{id:'edt',ic:'📅',lb:'Mon emploi du temps'}]},
+    {sec:'Cours',items:[{id:'appel',ic:'✅',lb:"Faire l'appel"},{id:'notes',ic:'📝',lb:'Saisie des notes'},{id:'devoirs',ic:'📂',lb:'Devoirs & Documents'}]},
+    {sec:'Communication',items:[{id:'messages',ic:'✉️',lb:'Messagerie'},{id:'notifications',ic:'🔔',lb:'Notifications'}]}
+  ]},
+  viesco:{label:'Vie Scolaire',icon:'🛡️',av:'V',name:'CPE',col:'#d97706',nav:[
+    {sec:'Principal',items:[{id:'dashboard',ic:'📊',lb:'Tableau de bord'}]},
+    {sec:'Suivi',items:[{id:'absences',ic:'📋',lb:'Absences & Retards'},{id:'sanctions',ic:'⚠️',lb:'Sanctions'}]},
+    {sec:'Communication',items:[{id:'messages',ic:'✉️',lb:'Messagerie'},{id:'notifications',ic:'🔔',lb:'Notifications'}]}
+  ]},
+  eleve:{label:'Élève',icon:'🎒',av:'E',name:'Élève',col:'#7c3aed',nav:[
+    {sec:'Mon espace',items:[{id:'dashboard',ic:'📊',lb:'Tableau de bord'},{id:'edt',ic:'📅',lb:'Mon emploi du temps'},{id:'notes',ic:'📝',lb:'Mes notes'},{id:'devoirs',ic:'📂',lb:'Mes devoirs'}]},
+    {sec:'Suivi',items:[{id:'absences',ic:'📋',lb:'Mes absences'},{id:'sanctions',ic:'⚠️',lb:'Mes sanctions'}]},
+    {sec:'Communication',items:[{id:'messages',ic:'✉️',lb:'Messagerie'},{id:'notifications',ic:'🔔',lb:'Notifications'}]}
+  ]},
+  parent:{label:'Parent',icon:'👨‍👩‍👦',av:'P',name:"Parent d'élève",col:'#0891b2',nav:[
+    {sec:"Suivi enfant",items:[{id:'dashboard',ic:'📊',lb:'Tableau de bord'},{id:'notes',ic:'📝',lb:'Notes & Moyennes'},{id:'edt',ic:'📅',lb:'Emploi du temps'},{id:'absences',ic:'📋',lb:'Absences & Retards'},{id:'sanctions',ic:'⚠️',lb:'Sanctions'},{id:'bulletins',ic:'📄',lb:'Bulletins'}]},
+    {sec:'Communication',items:[{id:'messages',ic:'✉️',lb:'Messagerie'},{id:'notifications',ic:'🔔',lb:'Notifications'}]}
+  ]}
+};
+let ROLE='',SU=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fd(d){if(!d)return'—';return new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function ta(ts){const d=Date.now()-ts;if(d<60000)return"À l'instant";if(d<3600000)return Math.floor(d/60000)+"min";if(d<86400000)return Math.floor(d/3600000)+"h";return fd(ts)}
+function td(){return new Date().toISOString().split('T')[0]}
+function gv(id){const e=document.getElementById(id);return e?e.value.trim():''}
+function gvo(id){const e=document.getElementById(id);return e?e.value:''}
+function rcolor(r){return{direction:'#1d4ed8',professeur:'#16a34a',viesco:'#d97706',eleve:'#7c3aed',parent:'#0891b2'}[r]||'#94a3b8'}
+function rbdg(r){return{direction:'bp',professeur:'bg',viesco:'bo',eleve:'bb',parent:'bx'}[r]||'bx'}
+function stColor(s){return s==='Non justifiée'?'var(--red)':s&&s.startsWith('Justifiée')?'var(--grn)':'var(--org)'}
+function stBdg(s){return s==='Non justifiée'?'br':s&&s.startsWith('Justifiée')?'bg':'bo'}
+function empt(ic,t,s,bt,bf){return`<div class="em"><div class="emic">${ic}</div><div class="emt">${t}</div><div class="ems">${s}</div>${bt?`<button class="btn btnp" style="margin-top:14px" onclick="${bf}">${bt}</button>`:''}</div>`}
+
+function toast(msg,type,dur=3500){
+  const c=document.getElementById('tbox'),el=document.createElement('div');
+  const ico={s:'✅',e:'❌',w:'⚠️','':'ℹ️'};
+  el.className=`toast ${type}`;el.innerHTML=`${ico[type]||'ℹ️'} ${msg}`;
+  c.appendChild(el);setTimeout(()=>{el.classList.add('toast-out');setTimeout(()=>el.remove(),300)},dur);
+}
+function openMod(title,body,foot=''){
+  const ov=document.createElement('div');ov.className='mov';
+  ov.innerHTML=`<div class="mod"><div class="modh"><div class="modht">${title}</div><button class="modcl" onclick="this.closest('.mov').remove()">×</button></div><div class="modb">${body}</div>${foot?`<div class="modf">${foot}</div>`:''}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+  document.body.appendChild(ov);return ov;
+}
+function closeMod(){document.querySelector('.mov')?.remove()}
+function xpdf(){toast('📄 Export PDF en cours...','',2500)}
+function addN(tx,type,role){DB.notifs.push({id:uid(),tx,type,date:Date.now(),role});updateND()}
+function updateND(){const n=DB.notifs.filter(n=>!n.role||n.role===ROLE).length;const d=document.getElementById('ndot');if(d)d.style.display=n>0?'block':'none'}
+function getBadge(id){
+  if(id==='messages')return DB.messages.filter(m=>m.aRole===ROLE&&!m.lu).length||0;
+  if(id==='notifications')return DB.notifs.filter(n=>!n.role||n.role===ROLE).length||0;
+  if(id==='absences'&&(ROLE==='direction'||ROLE==='viesco'))return DB.absences.filter(a=>a.statut==='Non justifiée').length||0;
+  if(id==='sanctions'&&ROLE==='eleve')return DB.sanctions.length||0;
+  if(id==='profsabsents')return DB.profsAbsents.filter(p=>p.statut==='En cours').length||0;
+  return 0;
+}
+
+// ── AUTH ──
+async function doLogin(){
+  const id=gv('lid'),pw=gv('lpw'),errEl=document.getElementById('lerr');
+  document.getElementById('lid').classList.remove('err');document.getElementById('lpw').classList.remove('err');errEl.classList.remove('show');
+  if(!id||!pw){errEl.textContent='⚠️ Veuillez saisir votre identifiant et votre mot de passe.';errEl.classList.add('show');if(!id)document.getElementById('lid').classList.add('err');if(!pw)document.getElementById('lpw').classList.add('err');return}
+  const btn=document.querySelector('.lbtn');btn.textContent='⏳ Connexion...';btn.disabled=true;
+  try{
+    await loadDB();
+    const compte=DB.comptes.find(c=>c.id_login===id&&c.mdp===pw&&c.actif);
+    if(!compte){
+      errEl.textContent='❌ Identifiant ou mot de passe incorrect.';errEl.classList.add('show');
+      document.getElementById('lid').classList.add('err');document.getElementById('lpw').classList.add('err');
+      const card=document.querySelector('.lcard');let i=0;
+      const s=setInterval(()=>{card.style.transform=i%2===0?'translateX(7px)':'translateX(-7px)';i++;if(i>5){clearInterval(s);card.style.transform='translateX(0)'}},60);
+      return;
+    }
+    SU=compte;ROLE=compte.role;
+    document.getElementById('ls').style.display='none';document.getElementById('app').classList.add('on');
+    setupSB();goPage('dashboard');
+  }catch(e){errEl.textContent='❌ Erreur serveur. Réessayez.';errEl.classList.add('show');}
+  finally{btn.textContent='🔐 Connexion sécurisée';btn.disabled=false;}
+}
+function doLogout(){
+  SU=null;ROLE='';document.getElementById('app').classList.remove('on');document.getElementById('ls').style.display='flex';
+  document.getElementById('lid').value='';document.getElementById('lpw').value='';document.getElementById('lerr').classList.remove('show');
+  document.getElementById('lid').classList.remove('err');document.getElementById('lpw').classList.remove('err');
+}
+function setupSB(){
+  const rc=RC[ROLE];
+  document.getElementById('sbAv').textContent=rc.av;document.getElementById('sbAv').style.background=`linear-gradient(135deg,${rc.col},${rc.col}88)`;
+  document.getElementById('sbNm').textContent=SU?`${SU.prenom} ${SU.nom}`:rc.name;document.getElementById('sbRl').textContent=rc.label;
+  const nav=document.getElementById('sbnav');nav.innerHTML='';
+  rc.nav.forEach(s=>{
+    const sec=document.createElement('div');sec.className='sbsec';sec.innerHTML=`<div class="sbsl">${s.sec}</div>`;
+    s.items.forEach(it=>{
+      const el=document.createElement('div');el.className='sbit';el.id='si-'+it.id;
+      const b=getBadge(it.id);
+      el.innerHTML=`<span class="sbic">${it.ic}</span>${it.lb}${b?`<span class="sbbdg">${b}</span>`:''}`;
+      el.onclick=()=>goPage(it.id);sec.appendChild(el);
+    });nav.appendChild(sec);
+  });updateND();
+}
+const PTITLES={dashboard:'Tableau de bord',comptes:'Comptes utilisateurs',edt:'Emplois du temps',absences:'Absences & Retards',messages:'Messagerie',notes:'Notes & Évaluations',appel:"Faire l'appel",bulletins:'Bulletins scolaires',devoirs:'Devoirs & Documents',sanctions:'Sanctions',convocations:'Convocations',notifications:'Notifications',stats:'Statistiques',profsabsents:'Profs absents & Déplacements'};
+function goPage(id){
+  document.querySelectorAll('.sbit').forEach(e=>e.classList.remove('act'));const el=document.getElementById('si-'+id);if(el)el.classList.add('act');
+  document.getElementById('tbt').innerHTML=`${PTITLES[id]||id} <small>${RC[ROLE].label}</small>`;
+  const fns={dashboard,comptes,edt,absences,messages,notes,appel,bulletins,devoirs,sanctions,convocations,notifications,stats,profsabsents};
+  const fn=fns[id];
+  document.getElementById('cnt').innerHTML=`<div class="pg on">${fn?fn():empt('🚧','En construction','','','')}</div>`;
+  setupSB();
+}
+
+// ── EDT : Lundi→Dimanche, 10h→19h (pause midi 12h) ──
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const HEURES=['10h00','11h00','12h00','13h00','14h00','15h00','16h00','17h00','18h00','19h00'];
+const PAUSE_MIDI='12h00'; // créneau pause midi (affiché différemment)
+const COLS=[{v:'',l:'Bleu'},{v:'cc-math',l:'Vert (Maths)'},{v:'cc-fr',l:'Orange (Français)'},{v:'cc-hist',l:'Violet (Histoire)'},{v:'cc-phys',l:'Cyan (Physique)'},{v:'cc-eps',l:'Rouge (EPS)'},{v:'cc-ang',l:'Jaune (Anglais)'}];
+
+function edt(){
+  const canEdit=ROLE==='direction';
+  const classes=[...new Set(DB.comptes.filter(c=>c.role==='eleve'&&c.classe).map(c=>c.classe))];
+  const deplaChanges=DB.coursDeplaces.length+DB.profsAbsents.filter(p=>p.statut==='En cours').length;
+  return`
+  ${['parent','eleve'].includes(ROLE)&&deplaChanges>0?`<div class="ib ib-o">📢 <strong>${deplaChanges} modification(s)</strong> de l'emploi du temps.
+    ${DB.profsAbsents.filter(p=>p.statut==='En cours').map(p=>`<span>🔴 ${p.profNom} absent(e) ${p.date?'le '+fd(p.date):''}</span>`).join(' ')}
+    ${DB.coursDeplaces.map(d=>`<span>🔀 ${d.matiere} (${d.classeOrig}) : ${d.jourOrig} ${d.heureOrig} → ${d.jourNouv} ${d.heureNouv}</span>`).join(' ')}
+  </div>`:''}
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+    ${canEdit?`<select id="edCS" style="padding:9px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:13px" onchange="rebuildEDT()">
+      ${classes.length===0?'<option value="">— Créez des élèves d\'abord —</option>':classes.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>${classes.length>0?`<button class="btn btnp bsm" onclick="openAddCours()">➕ Ajouter un cours</button>`:''}`:
+    `<span style="font-size:14px;font-weight:700">Mon emploi du temps · Lun→Dim · 10h→19h</span>`}
+    <span style="margin-left:auto;font-size:12px;color:var(--g400)">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</span>
+  </div>
+  <div class="card"><div class="ch"><div class="cht">📅 Lundi au Dimanche · 10h → 19h · Pause midi 12h</div></div>
+  <div class="cb" style="padding:12px" id="edtGrid">${classes.length===0?empt('📅','Aucune classe','Créez des élèves avec une classe',"goPage('comptes')",'➕ Créer des élèves'):buildEDTGrid(classes[0],canEdit)}</div></div>`;
+}
+
+function buildEDTGrid(cls,canEdit){
+  const cours=DB.edt[cls]||[];
+  const deplaces=DB.coursDeplaces.filter(d=>d.classeOrig===cls);
+  const absProfs=DB.profsAbsents.filter(p=>p.statut==='En cours');
+  let h=`<div class="edtw"><div class="edtg7"><div></div>${JOURS.map(j=>{const we=j==='Samedi'||j==='Dimanche';return`<div class="edtdh${we?' we':''}"><span class="we-label">${we?'⚡ WEEK-END':''}</span>${j}</div>`}).join('')}`;
+  HEURES.forEach(hr=>{
+    const isMidi=(hr==='12h00');
+    // Colonne heure à gauche
+    h+=`<div class="edth" style="${isMidi?'color:#92400e;font-weight:800;font-size:9px':''}">${isMidi?"🍽️<br>":""}${hr}</div>`;
+    // Cases pour chaque jour
+    JOURS.forEach(j=>{
+      if(isMidi){
+        // Pause déjeuner — toute la ligne
+        h+=`<div class="edtc" style="background:linear-gradient(135deg,#fef9c3,#fef3c7);border-left:3px solid #f59e0b!important;cursor:default;"><div style="font-size:9px;font-weight:700;color:#92400e;padding:5px 7px;">🍽️ Pause déj.</div></div>`;
+      } else {
+        const c=cours.find(c=>c.heure===hr&&c.jour===j);
+        const dep=deplaces.find(d=>d.jourOrig===j&&d.heureOrig===hr);
+        const depTo=DB.coursDeplaces.find(d=>d.jourNouv===j&&d.heureNouv===hr&&d.classeOrig===cls);
+        const profAbs=c?absProfs.find(p=>p.cours&&p.cours.includes(c.prof)):null;
+        if(depTo&&!c){
+          h+=`<div class="edtc deplaced fl" ${canEdit?`onclick="edtClick('${cls}','${j}','${hr}')"`:''}>
+            <div class="edtcn">${depTo.matiere}</div><div class="edtcs"><span class="tag-dep">📍 Déplacé ici</span></div></div>`;
+        } else if(c){
+          h+=`<div class="edtc fl ${c.col||''}${profAbs?' absent-c':''}" onclick="${canEdit?`edtClick('${cls}','${j}','${hr}')`:''}" title="${c.mat}${dep?' 🔀 DÉPLACÉ':''}">
+            <div class="edtcn">${dep?`<span style="text-decoration:line-through;opacity:.5">${c.mat}</span>`:c.mat}${profAbs?`<span class="tag-abs">ABS</span>`:''}</div>
+            <div class="edtcs">${c.prof||''} ${c.salle?'· '+c.salle:''}${dep?`<span class="tag-dep">→${dep.jourNouv.slice(0,3)} ${dep.heureNouv}</span>`:''}</div>
+          </div>`;
+        } else {
+          h+=`<div class="edtc${canEdit?' ed':''}" ${canEdit?`onclick="edtClick('${cls}','${j}','${hr}')"`:''} title="${canEdit?'Cliquer pour ajouter':''}"></div>`;
+        }
+      }
+    });
+  });
+  return h+'</div></div>';
+}
+function rebuildEDT(){const s=document.getElementById('edCS');if(s)document.getElementById('edtGrid').innerHTML=buildEDTGrid(s.value,true)}
+function edtClick(cls,j,h){
+  const c=(DB.edt[cls]||[]).find(c=>c.jour===j&&c.heure===h);
+  if(c){
+    openMod(`📅 ${c.mat} — ${j} ${h}`,`<div class="ac"><div class="aci"><div class="acn">${c.mat}</div><div class="acdt">${c.prof||'—'} · ${c.salle||'—'} · ${j} ${h}</div></div></div>`,
+      `<button class="btn btnl" onclick="closeMod()">Annuler</button>
+       <button class="btn btnp" onclick="closeMod();openEditCours('${cls}','${j}','${h}')">✏️ Modifier</button>
+       <button class="btn btno" onclick="closeMod();openDeplacerCours('${cls}','${j}','${h}')">🔀 Déplacer</button>
+       <button class="btn btnd" onclick="delEdtC('${cls}','${j}','${h}')">🗑️ Supprimer</button>`);
+  } else openAddCours(cls,j,h);
+}
+function openAddCours(cls2,j2,h2){
+  const classes=[...new Set(DB.comptes.filter(c=>c.role==='eleve'&&c.classe).map(c=>c.classe))];
+  if(!classes.length){toast("Créez d'abord des élèves avec une classe",'w');return}
+  openMod('📅 Ajouter un cours',`
+    <div class="fr fr2"><div class="fg"><label>Classe</label><select id="emC">${classes.map(c=>`<option${c===cls2?' selected':''}>${c}</option>`).join('')}</select></div><div class="fg"><label>Matière *</label><input id="emM" placeholder="Mathématiques"></div></div>
+    <div class="fr fr2"><div class="fg"><label>Jour</label><select id="emJ">${JOURS.map(j=>`<option${j===j2?' selected':''}>${j}</option>`).join('')}</select></div><div class="fg"><label>Heure</label><select id="emH">${HEURES.map(h=>`<option${h===h2?' selected':''}>${h}</option>`).join('')}</select></div></div>
+    <div class="fr fr2"><div class="fg"><label>Professeur</label><input id="emP" placeholder="Mme Dupont"></div><div class="fg"><label>Salle</label><input id="emS" placeholder="Salle 204"></div></div>
+    <div class="fg"><label>Couleur</label><select id="emCl">${COLS.map(c=>`<option value="${c.v}">${c.l}</option>`).join('')}</select></div>`,
+    `<button class="btn btnl" onclick="closeMod()">Annuler</button><button class="btn btnp" onclick="saveEdtCours()">✅ Ajouter</button>`);
+}
+function openEditCours(cls,j,h){
+  const c=(DB.edt[cls]||[]).find(c=>c.jour===j&&c.heure===h);if(!c)return;
+  openMod('✏️ Modifier le cours',`
+    <div class="fr fr2"><div class="fg"><label>Matière *</label><input id="emM" value="${c.mat}"></div><div class="fg"><label>Professeur</label><input id="emP" value="${c.prof||''}"></div></div>
+    <div class="fr fr2"><div class="fg"><label>Salle</label><input id="emS" value="${c.salle||''}"></div><div class="fg"><label>Couleur</label><select id="emCl">${COLS.map(cv=>`<option value="${cv.v}"${cv.v===c.col?' selected':''}>${cv.l}</option>`).join('')}</select></div></div>`,
+    `<button class="btn btnl" onclick="closeMod()">Annuler</button><button class="btn btnp" onclick="editEdtSave('${cls}','${j}','${h}')">💾 Sauvegarder</button>`);
+}
+function editEdtSave(cls,j,h){
+  const c=(DB.edt[cls]||[]).find(c=>c.jour===j&&c.heure===h);if(!c)return;
+  c.mat=gv('emM')||c.mat;c.prof=gv('emP');c.salle=gv('emS');c.col=gvo('emCl')||'';
+  closeMod();toast('Cours modifié !','s');rebuildEDT();
+}
+function openDeplacerCours(cls,j,h){
+  const c=(DB.edt[cls]||[]).find(c=>c.jour===j&&c.heure===h);if(!c)return;
+  openMod(`🔀 Déplacer : ${c.mat} (${j} ${h})`,`
+    <div class="ib ib-o">Le cours sera marqué déplacé sur l'EDT. Les parents et élèves seront notifiés automatiquement.</div>
+    <div class="fr fr2"><div class="fg"><label>Nouveau Jour</label><select id="djN">${JOURS.map(jj=>`<option>${jj}</option>`).join('')}</select></div><div class="fg"><label>Nouvelle Heure</label><select id="dhN">${HEURES.map(hh=>`<option>${hh}</option>`).join('')}</select></div></div>
+    <div class="fr fr2"><div class="fg"><label>Nouvelle salle</label><input id="dsN" placeholder="${c.salle||'Inchangée'}"></div><div class="fg"><label>Date concernée</label><input id="ddN" type="date"></div></div>
+    <div class="fg"><label>Motif</label><input id="dmN" placeholder="Raison du déplacement..."></div>`,
+    `<button class="btn btnl" onclick="closeMod()">Annuler</button><button class="btn btno" onclick="saveDeplace('${cls}','${j}','${h}')">🔀 Confirmer</button>`);
+}
+function saveDeplace(cls,j,h){
+  const c=(DB.edt[cls]||[]).find(c=>c.jour===j&&c.heure===h);if(!c)return;
+  const jN=gvo('djN'),hN=gvo('dhN'),sN=gv('dsN'),dN=gv('ddN'),mN=gv('dmN');
+  DB.coursDeplaces.push({uid:uid(),matiere:c.mat,classeOrig:cls,jourOrig:j,heureOrig:h,jourNouv:jN,heureNouv:hN,salle:sN||c.salle,date:dN,motif:mN,ts:Date.now()});
+  addN(`📅 Cours déplacé : ${c.mat} (${cls}) — ${j} ${h} → ${jN} ${hN}${dN?' le '+fd(dN):''}`, 'w', 'parent');
+  addN(`📅 Cours déplacé : ${c.mat} — ${j} ${h} → ${jN} ${hN}${dN?' le '+fd(dN):''}`, 'w', 'eleve');
+  closeMod();toast(`"${c.mat}" déplacé : ${j} ${h} → ${jN} ${hN}`,'s');rebuildEDT();
+}
+function saveEdtCours(){
+  const cls=gvo('emC')?.trim(),mat=gv('emM'),j=gvo('emJ'),h=gvo('emH'),prof=gv('emP'),salle=gv('emS'),col=gvo('emCl')||'';
+  if(!cls||!mat){toast('Classe et matière requis','e');return}
+  if(!DB.edt[cls])DB.edt[cls]=[];
+  DB.edt[cls]=DB.edt[cls].filter(c=>!(c.jour===j&&c.heure===h));
+  DB.edt[cls].push({jour:j,heure:h,mat,prof,salle,col});
+  closeMod();toast(`"${mat}" ajouté !`,'s');rebuildEDT();
+}
+function delEdtC(cls,j,h){if(DB.edt[cls])DB.edt[cls]=DB.edt[cls].filter(c=>!(c.jour===j&&c.heure===h));closeMod();toast('Cours supprimé','');rebuildEDT()}
+
+// ── PROFS ABSENTS ──
+function profsabsents(){
+  return`<div class="ib ib-r">🔴 Déclarez un prof absent ici. Les cours concernés apparaissent en rouge sur l'EDT. Les parents et élèves reçoivent une notification automatique.</div>
+  <div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">🔴 Déclarer un professeur absent</div></div><div class="cb">
+    <div class="fr fr3"><div class="fg"><label>Nom du professeur *</label><input id="paProf" placeholder="Mme Dupont"></div><div class="fg"><label>Date absence *</label><input id="paDt" type="date"></div><div class="fg"><label>Statut</label><select id="paSt"><option>En cours</option><option>Remplacé</option><option>Terminée</option></select></div></div>
+    <div class="fg" style="margin-bottom:14px"><label>Cours concernés (classe · jour · heure)</label><textarea id="paCo" placeholder="Ex : 2nde A · Lundi 10h50, 3ème B · Mardi 9h50..."></textarea></div>
+    <button class="btn btnd" onclick="saveProfAbsent()">🔴 Déclarer l'absence</button>
+  </div></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="cht">🔴 Professeurs absents</div><span class="bd br">${DB.profsAbsents.filter(p=>p.statut==='En cours').length} en cours</span></div><div class="cb0">
+      ${DB.profsAbsents.length===0?`<div class="cb">${empt('✅','Aucun prof absent','','','')}</div>`:
+      `<table class="tbl"><thead><tr><th>Professeur</th><th>Date</th><th>Cours</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+      ${DB.profsAbsents.map(p=>`<tr><td><strong>${p.profNom}</strong></td><td>${fd(p.date)}</td><td style="font-size:11px;color:var(--g500);max-width:150px">${p.cours||'—'}</td><td><span class="bd ${p.statut==='En cours'?'br':p.statut==='Remplacé'?'bo':'bg'}">${p.statut}</span></td><td style="display:flex;gap:4px"><button class="btn btnl bxs" onclick="nextStatutPA('${p.uid}')">🔄</button><button class="btn btnd bxs" onclick="delPA('${p.uid}')">🗑️</button></td></tr>`).join('')}
+      </tbody></table>`}
+    </div></div>
+    <div class="card"><div class="ch"><div class="cht">🔀 Cours déplacés</div><span class="bd bo">${DB.coursDeplaces.length}</span></div><div class="cb0">
+      ${DB.coursDeplaces.length===0?`<div class="cb">${empt('📅','Aucun cours déplacé','Déplacez depuis l\'EDT','','')}</div>`:
+      `<table class="tbl"><thead><tr><th>Cours</th><th>Classe</th><th>Avant</th><th>Après</th><th>Date</th><th></th></tr></thead><tbody>
+      ${DB.coursDeplaces.map(d=>`<tr><td><strong>${d.matiere}</strong></td><td>${d.classeOrig}</td><td><span class="bd br">${d.jourOrig} ${d.heureOrig}</span></td><td><span class="bd bg">${d.jourNouv} ${d.heureNouv}</span></td><td>${fd(d.date)}</td><td><button class="btn btnd bxs" onclick="delDep('${d.uid}')">🗑️</button></td></tr>`).join('')}
+      </tbody></table>`}
+    </div></div>
+  </div>`;
+}
+function saveProfAbsent(){
+  const prof=gv('paProf'),dt=gv('paDt'),st=gvo('paSt'),co=gv('paCo');
+  if(!prof||!dt){toast('Professeur et date requis','e');return}
+  DB.profsAbsents.push({uid:uid(),profNom:prof,date:dt,cours:co,statut:st,ts:Date.now()});
+  addN(`🔴 ${prof} absent(e)${dt?' le '+fd(dt):''}${co?' — '+co:''}`, 'w', 'parent');
+  addN(`🔴 ${prof} absent(e)${dt?' le '+fd(dt):''}${co?' — '+co:''}`, 'w', 'eleve');
+  toast(`Absence de ${prof} déclarée ! Parents et élèves notifiés.`,'s');goPage('profsabsents');
+}
+function nextStatutPA(id){const p=DB.profsAbsents.find(p=>p.uid===id);if(!p)return;const s=['En cours','Remplacé','Terminée'];p.statut=s[(s.indexOf(p.statut)+1)%3];toast(`Statut : ${p.statut}`,'s');goPage('profsabsents')}
+function delPA(id){if(!confirm('Supprimer ?'))return;DB.profsAbsents=DB.profsAbsents.filter(p=>p.uid!==id);toast('Supprimé','');goPage('profsabsents')}
+function delDep(id){if(!confirm('Annuler ce déplacement ?'))return;DB.coursDeplaces=DB.coursDeplaces.filter(d=>d.uid!==id);toast('Déplacement annulé','');goPage('profsabsents')}
+
+// ── DASHBOARDS ──
+function dashboard(){return{direction:dDir,professeur:dProf,viesco:dVS,eleve:dEleve,parent:dParent}[ROLE]?.()??''}
+function absChips(list,max){if(!list.length)return empt('📋','Aucune entrée','','','');return list.slice(-max).reverse().map(a=>`<div class="ac"><div class="acd" style="background:${stColor(a.statut)}"></div><div class="acdate">${fd(a.date)}</div><div class="aci"><div class="acn">${a.eleve||'—'} · ${a.classe||'—'}</div><div class="acdt">${a.type} — ${a.statut}</div></div></div>`).join('')}
+
+function dDir(){const el=DB.comptes.filter(c=>c.role==='eleve').length,pr=DB.comptes.filter(c=>c.role==='professeur').length;return`<div class="stats s4">
+  <div class="stc stc-b" data-e="👤"><div class="stlb">Élèves</div><div class="stvl">${el}</div><div class="stsb">${pr} prof(s)</div></div>
+  <div class="stc stc-o" data-e="📋"><div class="stlb">Abs. non justifiées</div><div class="stvl">${DB.absences.filter(a=>a.statut==='Non justifiée').length}</div><div class="stsb">À traiter</div></div>
+  <div class="stc stc-r" data-e="⚠️"><div class="stlb">Sanctions actives</div><div class="stvl">${DB.sanctions.filter(s=>s.statut!=='Archivée').length}</div></div>
+  <div class="stc stc-g" data-e="✉️"><div class="stlb">Messages non lus</div><div class="stvl">${DB.messages.filter(m=>m.aRole==='direction'&&!m.lu).length}</div></div>
+</div>
+<div class="qas"><button class="qa" onclick="goPage('comptes')">➕ Créer un compte</button><button class="qa" onclick="goPage('profsabsents')">🔴 Prof absent</button><button class="qa" onclick="goPage('messages')">✉️ Mail groupé</button><button class="qa" onclick="goPage('convocations')">📨 Convocation</button><button class="qa" onclick="goPage('edt')">📅 Modifier EDT</button><button class="qa" onclick="xpdf()">📄 Bulletins PDF</button></div>
+<div class="g2">
+  <div class="card"><div class="ch"><div class="cht">📋 Absences récentes</div><button class="bgh" onclick="goPage('absences')">Voir tout →</button></div><div class="cb">${absChips(DB.absences,5)}</div></div>
+  <div class="card"><div class="ch"><div class="cht">🔔 Activité récente</div></div><div class="cb">${DB.notifs.length?DB.notifs.slice(-5).reverse().map(n=>`<div class="noit"><div class="nodt" style="background:${n.type==='s'?'var(--grn)':n.type==='e'?'var(--red)':n.type==='w'?'var(--org)':'var(--blue)'}"></div><div class="notx">${n.tx}</div><div class="notm">${ta(n.date)}</div></div>`).join(''):empt('🔔','Aucune activité','','','')}</div></div>
+</div>
+<div class="card"><div class="ch"><div class="cht">👥 Comptes</div><span class="bd bb">${DB.comptes.length}</span></div><div class="cb0">
+${DB.comptes.length===0?`<div class="cb">${empt('👥','Aucun compte','Créez des comptes',"goPage('comptes')",'➕')}</div>`:
+`<table class="tbl"><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Classe</th><th>Statut</th></tr></thead><tbody>${DB.comptes.slice(-6).reverse().map(c=>`<tr><td><code style="font-size:12px;background:var(--g100);padding:2px 7px;border-radius:5px">${c.id_login}</code></td><td>${c.prenom} ${c.nom}</td><td><span class="bd ${rbdg(c.role)}">${RC[c.role]?.label||c.role}</span></td><td>${c.classe||'—'}</td><td><span class="bd ${c.actif?'bg':'bx'}">${c.actif?'Actif':'Inactif'}</span></td></tr>`).join('')}</tbody></table>`}
+</div></div>`}
+
+function dProf(){return`<div class="stats s3">
+  <div class="stc stc-b" data-e="📂"><div class="stlb">Devoirs publiés</div><div class="stvl">${DB.devoirs.length}</div></div>
+  <div class="stc stc-o" data-e="📝"><div class="stlb">Notes saisies</div><div class="stvl">${DB.notes.length}</div></div>
+  <div class="stc stc-g" data-e="✉️"><div class="stlb">Messages non lus</div><div class="stvl">${DB.messages.filter(m=>m.aRole==='professeur'&&!m.lu).length}</div></div>
+</div>
+<div class="qas"><button class="qa" onclick="goPage('appel')">✅ Faire l'appel</button><button class="qa" onclick="goPage('notes')">📝 Saisir des notes</button><button class="qa" onclick="goPage('devoirs')">📂 Publier un devoir</button></div>
+<div class="g2">
+  <div class="card"><div class="ch"><div class="cht">📂 Devoirs récents</div></div><div class="cb">${DB.devoirs.length===0?empt('📂','Aucun devoir','','',''):DB.devoirs.slice(-4).reverse().map(d=>`<div class="ac"><div class="aci"><div class="acn">${d.titre}</div><div class="acdt">${d.matiere} · ${d.classe} · ${fd(d.limite)}</div></div><span class="bd bb">${d.type}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="ch"><div class="cht">✉️ Messages</div><button class="bgh" onclick="goPage('messages')">Voir →</button></div><div class="cb0">${msgListH(DB.messages.filter(m=>m.aRole==='professeur').slice(-4))}</div></div>
+</div>`}
+
+function dVS(){return`<div class="stats s3">
+  <div class="stc stc-o" data-e="📋"><div class="stlb">Abs. non justifiées</div><div class="stvl">${DB.absences.filter(a=>a.statut==='Non justifiée').length}</div></div>
+  <div class="stc stc-r" data-e="⚠️"><div class="stlb">Sanctions actives</div><div class="stvl">${DB.sanctions.filter(s=>s.statut!=='Archivée').length}</div></div>
+  <div class="stc stc-b" data-e="📋"><div class="stlb">Total absences</div><div class="stvl">${DB.absences.length}</div></div>
+</div>
+<div class="qas"><button class="qa" onclick="goPage('absences')">📋 Gérer absences</button><button class="qa" onclick="goPage('sanctions')">⚠️ Nouvelle sanction</button></div>
+<div class="card"><div class="ch"><div class="cht">📋 Dernières absences</div><button class="bgh" onclick="goPage('absences')">Voir →</button></div><div class="cb">${absChips(DB.absences,6)}</div></div>`}
+
+function dEleve(){const ms=DB.sanctions.length;return`
+${ms>0?`<div class="ib ib-r">⚠️ Vous avez <strong>${ms} sanction(s)</strong>. <button class="bgh" style="color:var(--red);margin-left:6px" onclick="goPage('sanctions')">Consulter →</button></div>`:''}
+${DB.coursDeplaces.length>0||DB.profsAbsents.filter(p=>p.statut==='En cours').length>0?`<div class="ib ib-o">📢 Modifications EDT récentes — <button class="bgh" onclick="goPage('edt')">Voir l'EDT →</button></div>`:''}
+<div class="stats s4">
+  <div class="stc stc-b" data-e="📝"><div class="stlb">Notes</div><div class="stvl">${DB.notes.length}</div></div>
+  <div class="stc stc-o" data-e="📋"><div class="stlb">Absences</div><div class="stvl">${DB.absences.length}</div><div class="stsb">${DB.absences.filter(a=>a.statut==='Non justifiée').length} non just.</div></div>
+  <div class="stc stc-r" data-e="⚠️"><div class="stlb">Sanctions</div><div class="stvl">${ms}</div></div>
+  <div class="stc stc-g" data-e="📂"><div class="stlb">Devoirs</div><div class="stvl">${DB.devoirs.length}</div></div>
+</div>
+<div class="g2">
+  <div class="card"><div class="ch"><div class="cht">📂 Devoirs récents</div></div><div class="cb">${DB.devoirs.length===0?empt('📂','Aucun devoir','','',''):DB.devoirs.slice(-3).reverse().map(d=>`<div class="ac"><div class="aci"><div class="acn">${d.titre}</div><div class="acdt">${d.matiere} · ${fd(d.limite)}</div></div><span class="bd bb">${d.type}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="ch"><div class="cht">✉️ Messages</div></div><div class="cb0">${msgListH(DB.messages.filter(m=>m.aRole==='eleve').slice(-3))}</div></div>
+</div>`}
+
+function dParent(){const abs=DB.profsAbsents.filter(p=>p.statut==='En cours'),dep=DB.coursDeplaces;return`
+${abs.length||dep.length?`<div class="ib ib-o">📢 <strong>Modifications de l'EDT :</strong>
+  ${abs.map(p=>`<span style="margin-left:8px">🔴 ${p.profNom} absent(e)${p.date?' le '+fd(p.date):''}</span>`).join('')}
+  ${dep.map(d=>`<span style="margin-left:8px">🔀 ${d.matiere}(${d.classeOrig}) : ${d.jourOrig} ${d.heureOrig}→${d.jourNouv} ${d.heureNouv} le ${fd(d.date)}</span>`).join('')}
+</div>`:''}
+<div class="ib ib-b">👨‍👩‍👦 Bienvenue. Consultez le suivi scolaire de votre enfant.</div>
+<div class="stats s4">
+  <div class="stc stc-b" data-e="📝"><div class="stlb">Notes</div><div class="stvl">${DB.notes.length}</div></div>
+  <div class="stc stc-o" data-e="📋"><div class="stlb">Absences</div><div class="stvl">${DB.absences.length}</div></div>
+  <div class="stc stc-r" data-e="⚠️"><div class="stlb">Sanctions</div><div class="stvl">${DB.sanctions.length}</div></div>
+  <div class="stc stc-g" data-e="📄"><div class="stlb">Bulletins</div><div class="stvl">${DB.bulletins.length}</div></div>
+</div>
+<div class="g2">
+  <div class="card"><div class="ch"><div class="cht">📅 Modifications EDT</div><button class="bgh" onclick="goPage('edt')">Voir l'EDT →</button></div><div class="cb">
+    ${!abs.length&&!dep.length?empt('✅','Aucune modification','L\'EDT est inchangé','',''):
+    `${abs.map(p=>`<div class="profabs-panel"><span style="font-size:18px">🔴</span><div><div style="font-size:13px;font-weight:700;color:var(--red)">${p.profNom} — Absent(e)</div><div style="font-size:11px;color:var(--red);opacity:.8">${fd(p.date)}${p.cours?' · '+p.cours:''}</div></div></div>`).join('')}
+    ${dep.map(d=>`<div class="ac"><div class="acd" style="background:var(--org)"></div><div class="aci"><div class="acn">${d.matiere} (${d.classeOrig}) — Déplacé</div><div class="acdt">${d.jourOrig} ${d.heureOrig} → ${d.jourNouv} ${d.heureNouv} · ${fd(d.date)}</div></div></div>`).join('')}`}
+  </div></div>
+  <div class="card"><div class="ch"><div class="cht">📋 Absences</div><button class="bgh" onclick="goPage('absences')">Voir →</button></div><div class="cb">${absChips(DB.absences,4)}</div></div>
+</div>`}
+
+// ── COMPTES ──
+function comptes(){return`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">➕ Créer un compte utilisateur</div></div><div class="cb">
+  <div class="ib ib-b">💡 L'identifiant et le mot de passe créés ici seront utilisés pour se connecter à l'ENT. Il n'y a pas de connexion automatique.</div>
+  <div class="fr fr4"><div class="fg"><label>Nom *</label><input id="cN" placeholder="Dupont"></div><div class="fg"><label>Prénom *</label><input id="cP" placeholder="Marie"></div><div class="fg"><label>Identifiant *</label><input id="cI" placeholder="m.dupont"></div><div class="fg"><label>Mot de passe *</label><input id="cM" placeholder="MotDePasse123!"></div></div>
+  <div class="fr fr3"><div class="fg"><label>Rôle *</label><select id="cR"><option value="eleve">Élève</option><option value="professeur">Professeur</option><option value="viesco">Vie scolaire</option><option value="parent">Parent</option><option value="direction">Direction</option></select></div><div class="fg"><label>Classe (si élève)</label><input id="cC" placeholder="3ème B"></div><div class="fg"><label>Email</label><input id="cE" type="email" placeholder="email@exemple.fr"></div></div>
+  <div style="display:flex;gap:8px"><button class="btn btnp" onclick="createC()">✅ Créer le compte</button><button class="btn btnl" onclick="clearCF()">Réinitialiser</button></div>
+</div></div>
+<div class="card"><div class="ch"><div class="cht">👥 Tous les comptes</div><span class="bd bb">${DB.comptes.length}</span></div><div class="cb0" id="ctbl">${renderCT()}</div></div>`}
+function renderCT(){if(!DB.comptes.length)return`<div class="cb">${empt('👥','Aucun compte','','','')}</div>`;return`<table class="tbl"><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Classe</th><th>Mot de passe</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${DB.comptes.map(c=>`<tr><td><code style="font-size:12px;background:var(--g100);padding:2px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace">${c.id_login}</code></td><td><strong>${c.prenom} ${c.nom}</strong></td><td><span class="bd ${rbdg(c.role)}">${RC[c.role]?.label||c.role}</span></td><td>${c.classe||'—'}</td><td><code style="font-size:11px;background:var(--orgl);padding:2px 7px;border-radius:5px;color:var(--org)">${c.mdp}</code></td><td><span class="bd ${c.actif?'bg':'bx'}">${c.actif?'Actif':'Inactif'}</span></td><td style="display:flex;gap:4px"><button class="btn btnl bxs" onclick="toggleC('${c.uid}')">${c.actif?'Désact.':'Activer'}</button><button class="btn btnd bxs" onclick="deleteC('${c.uid}')">🗑️</button></td></tr>`).join('')}</tbody></table>`}
+async function createC(){const n=gv('cN'),p=gv('cP'),id=gv('cI'),m=gv('cM'),r=gvo('cR'),cl=gv('cC'),e=gv('cE');if(!n||!p||!id||!m){toast('Tous les champs * sont obligatoires','e');return}if(DB.comptes.find(c=>c.id_login===id)){toast('Cet identifiant existe déjà','e');return}const obj={uid:uid(),nom:n,prenom:p,id_login:id,mdp:m,role:r,classe:cl,email:e,actif:true,ts:Date.now()};await sbPost('comptes',obj);DB.comptes.push(obj);toast(`✅ Compte de ${p} ${n} créé !`,'s');clearCF();document.getElementById('ctbl').innerHTML=renderCT()}
+function clearCF(){['cN','cP','cI','cM','cC','cE'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''})}
+async function toggleC(id){const c=DB.comptes.find(c=>c.uid===id);if(c){c.actif=!c.actif;await sbPatch('comptes',`?uid=eq.${id}`,{actif:c.actif});document.getElementById('ctbl').innerHTML=renderCT();toast(c.actif?'Activé':'Désactivé','')}}
+async function deleteC(id){if(id===SU?.uid){toast('Impossible de supprimer votre propre compte','e');return}if(!confirm('Supprimer ce compte ?'))return;await sbDelete('comptes',`?uid=eq.${id}`);DB.comptes=DB.comptes.filter(c=>c.uid!==id);document.getElementById('ctbl').innerHTML=renderCT();toast('Compte supprimé','')}
+
+// ── ABSENCES ──
+function absences(){const isA=['direction','viesco'].includes(ROLE),isPar=ROLE==='parent';return`${isA?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📋 Saisir une absence / retard</div></div><div class="cb">
+  <div class="fr fr3"><div class="fg"><label>Élève *</label><input id="aEl" placeholder="Nom de l'élève"></div><div class="fg"><label>Classe *</label><input id="aCl" placeholder="2nde A"></div><div class="fg"><label>Type</label><select id="aTy"><option>Absence</option><option>Retard</option><option>Exclusion de cours</option></select></div></div>
+  <div class="fr fr3"><div class="fg"><label>Date *</label><input id="aDt" type="date"></div><div class="fg"><label>Début</label><input id="aDb" type="time" value="09:50"></div><div class="fg"><label>Fin</label><input id="aFi" type="time" value="10:50"></div></div>
+  <div class="fr fr2"><div class="fg"><label>Statut</label><select id="aSt"><option>Non justifiée</option><option>Justifiée — Maladie</option><option>Justifiée — RDV médical</option><option>Justifiée — Autre</option><option>En attente</option></select></div><div class="fg"><label>Commentaire</label><input id="aCo" placeholder="Observations..."></div></div>
+  <button class="btn btnp" onclick="saveAbs()">✅ Enregistrer</button>
+</div></div>`:''}
+${isPar?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📝 Justifier une absence</div></div><div class="cb">
+  <div class="fr fr2"><div class="fg"><label>Absence</label><select id="jAb"><option value="">— Choisir —</option>${DB.absences.filter(a=>!a.statut.startsWith('Justifiée')).map(a=>`<option value="${a.uid}">${fd(a.date)} — ${a.type}</option>`).join('')}</select></div><div class="fg"><label>Motif</label><select id="jMo"><option>Maladie</option><option>RDV médical</option><option>Raisons familiales</option><option>Autre</option></select></div></div>
+  <div class="fg" style="margin-bottom:14px"><label>Commentaire</label><textarea id="jCo" placeholder="Précisions..."></textarea></div>
+  <button class="btn btnp" onclick="saveJustif()">✅ Justifier</button>
+</div></div>`:''}
+<div class="card"><div class="ch"><div class="cht">📋 ${isA?'Toutes les absences':'Mes absences'}</div><div style="display:flex;gap:8px"><span class="bd br">${DB.absences.filter(a=>a.statut==='Non justifiée').length} non justifiée(s)</span><button class="btn btnl bsm" onclick="xpdf()">⬇️ PDF</button></div></div><div class="cb0">
+${DB.absences.length===0?`<div class="cb">${empt('📋','Aucune absence','','','')}</div>`:
+`<table class="tbl"><thead><tr><th>Élève</th><th>Classe</th><th>Type</th><th>Date</th><th>Horaire</th><th>Statut</th>${isA?'<th></th>':''}</tr></thead><tbody>${DB.absences.map(a=>`<tr><td><strong>${a.eleve}</strong></td><td>${a.classe}</td><td>${a.type}</td><td>${fd(a.date)}</td><td>${a.debut||'—'}–${a.fin||'—'}</td><td><span class="bd ${stBdg(a.statut)}">${a.statut}</span></td>${isA?`<td style="display:flex;gap:4px">${a.statut==='Non justifiée'?`<button class="btn btng bxs" onclick="justA('${a.uid}')">✅</button>`:''}<button class="btn btnd bxs" onclick="delAbs('${a.uid}')">🗑️</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+</div></div>`}
+async function saveAbs(){const el=gv('aEl'),cl=gv('aCl'),ty=gvo('aTy'),dt=gv('aDt'),db=gvo('aDb'),fi=gvo('aFi'),st=gvo('aSt'),co=gv('aCo');if(!el||!cl||!dt){toast('Élève, classe et date requis','e');return}const obj={uid:uid(),eleve:el,classe:cl,type:ty,date:dt,debut:db,fin:fi,statut:st,commentaire:co,ts:Date.now()};await sbPost('absences',obj);DB.absences.push(obj);toast(`Absence enregistrée pour ${el}`,'s');goPage('absences')}
+async function justA(id){const a=DB.absences.find(a=>a.uid===id);if(a){a.statut='Justifiée — Direction';await sbPatch('absences',`?uid=eq.${id}`,{statut:a.statut});toast('Justifiée','s');goPage('absences')}}
+async function saveJustif(){const id=gvo('jAb'),mo=gvo('jMo');if(!id){toast('Sélectionnez une absence','e');return}const a=DB.absences.find(a=>a.uid===id);if(a){a.statut=`Justifiée — ${mo}`;await sbPatch('absences',`?uid=eq.${id}`,{statut:a.statut});toast('Justification enregistrée','s');goPage('absences')}}
+async function delAbs(id){if(!confirm('Supprimer ?'))return;await sbDelete('absences',`?uid=eq.${id}`);DB.absences=DB.absences.filter(a=>a.uid!==id);toast('Supprimée','');goPage('absences')}
+
+// ── NOTES ──
+function notes(){const canEdit=['professeur','direction'].includes(ROLE);const eleves=DB.comptes.filter(c=>c.role==='eleve');return`${canEdit?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📝 Saisir une note</div></div><div class="cb">
+  <div class="fr fr4"><div class="fg"><label>Élève *</label><select id="nEl"><option value="">— Choisir —</option>${eleves.map(e=>`<option value="${e.uid}">${e.prenom} ${e.nom} (${e.classe||'?'})</option>`).join('')}</select></div><div class="fg"><label>Matière *</label><input id="nMa" placeholder="Maths"></div><div class="fg"><label>Évaluation *</label><input id="nTi" placeholder="DS n°1"></div><div class="fg"><label>Note /20 *</label><input id="nVa" type="number" min="0" max="20" step="0.5" placeholder="14"></div></div>
+  <div class="fr fr3"><div class="fg"><label>Coefficient</label><input id="nCo" type="number" min="0.5" step="0.5" value="1"></div><div class="fg"><label>Date</label><input id="nDt" type="date"></div><div class="fg"><label>Remarque bulletin</label><input id="nRe" placeholder="Bon travail..."></div></div>
+  <button class="btn btnp" onclick="saveNote()">💾 Enregistrer</button>
+</div></div>`:''}
+<div class="card"><div class="ch"><div class="cht">📊 Notes</div><span class="bd bb">${DB.notes.length}</span></div><div class="cb0">
+${DB.notes.length===0?`<div class="cb">${empt('📝','Aucune note',canEdit?'Saisissez la première note':'Les notes apparaîtront ici','','')}</div>`:
+`<table class="tbl"><thead><tr><th>Élève</th><th>Matière</th><th>Évaluation</th><th>Note</th><th>Coef.</th><th>Date</th>${canEdit?'<th></th>':''}</tr></thead><tbody>${DB.notes.map(n=>`<tr><td>${n.eName}</td><td>${n.matiere}</td><td>${n.titre}</td><td><strong style="color:${n.val>=14?'var(--grn)':n.val>=10?'var(--org)':'var(--red)'}">${n.val}/20</strong></td><td>${n.coef}</td><td>${fd(n.date)}</td>${canEdit?`<td><button class="btn btnd bxs" onclick="delNote('${n.uid}')">🗑️</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+</div></div>`}
+async function saveNote(){const eId=gvo('nEl'),ma=gv('nMa'),ti=gv('nTi'),val=parseFloat(gv('nVa')),coef=parseFloat(gv('nCo'))||1,dt=gv('nDt'),re=gv('nRe');if(!eId||!ma||!ti||isNaN(val)){toast('Remplissez tous les champs *','e');return}if(val<0||val>20){toast('Note entre 0 et 20','e');return}const e=DB.comptes.find(c=>c.uid===eId);const obj={uid:uid(),eleve_id:eId,e_name:`${e?.prenom} ${e?.nom}`,matiere:ma,titre:ti,val,coef,date:dt,remarque:re,ts:Date.now()};await sbPost('notes',obj);DB.notes.push({...obj,eleveId:eId,eName:obj.e_name});toast(`Note ${val}/20 enregistrée pour ${e?.prenom}`,'s');goPage('notes')}
+async function delNote(id){if(!confirm('Supprimer ?'))return;await sbDelete('notes',`?uid=eq.${id}`);DB.notes=DB.notes.filter(n=>n.uid!==id);goPage('notes')}
+
+// ── APPEL ──
+function appel(){const classes=[...new Set(DB.comptes.filter(c=>c.role==='eleve'&&c.classe).map(c=>c.classe))];if(!classes.length)return`<div class="card"><div class="cb">${empt('✅','Aucun élève inscrit','Créez des comptes élèves',"goPage('comptes')",'➕')}</div></div>`;const cls=classes[0];const els=DB.comptes.filter(c=>c.role==='eleve'&&c.classe===cls);return`<div class="ib ib-b">📋 Sélectionnez la classe, marquez chaque élève, puis validez.</div>
+<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center"><select id="apCls" style="padding:9px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:inherit;font-size:13px" onchange="rAppel()">${classes.map(c=>`<option value="${c}">${c}</option>`).join('')}</select><button class="btn btng" style="margin-left:auto" onclick="valAppel()">✅ Valider l'appel</button></div>
+<div class="card"><div class="ch"><div class="cht" id="apT">👥 ${cls} — ${els.length} élève(s)</div></div><div class="cb" id="apL">${renderAppel(els)}</div></div>`}
+function renderAppel(els){if(!els.length)return empt('👥','Aucun élève dans cette classe','','','');return els.map((e,i)=>`<div class="apit" id="api-${e.uid}" data-status="present"><span class="apn">${i+1}</span><span class="apnm">${e.prenom} ${e.nom}</span><div class="apbtns"><button class="apb p" onclick="setP(this,'present')">✓ Présent</button><button class="apb" onclick="setP(this,'absent')">✗ Absent</button><button class="apb" onclick="setP(this,'retard')">⏱ Retard</button></div></div>`).join('')}
+function rAppel(){const cls=gvo('apCls');const el=DB.comptes.filter(c=>c.role==='eleve'&&c.classe===cls);document.getElementById('apL').innerHTML=renderAppel(el);document.getElementById('apT').textContent=`👥 ${cls} — ${el.length} élève(s)`}
+function setP(btn,st){const row=btn.closest('.apit');row.querySelectorAll('.apb').forEach(b=>b.classList.remove('p','a','r'));btn.classList.add({present:'p',absent:'a',retard:'r'}[st]);row.dataset.status=st}
+function valAppel(){const cls=gvo('apCls'),items=document.querySelectorAll('.apit');let n=0;items.forEach(row=>{const st=row.dataset.status;if(st==='absent'||st==='retard'){const nm=row.querySelector('.apnm').textContent;DB.absences.push({uid:uid(),eleve:nm,classe:cls,type:st==='absent'?'Absence':'Retard',date:td(),debut:'',fin:'',statut:'Non justifiée',ts:Date.now()});n++}});if(n>0)addN(`Appel ${cls} : ${n} absence(s)/retard(s) transmis`,'w','viesco');toast(`✅ Appel validé ! ${n} absence(s)/retard(s) transmis`,'s')}
+
+// ── MESSAGES ──
+function msgListH(msgs){if(!msgs||!msgs.length)return`<div style="padding:16px;text-align:center;color:var(--g400);font-size:13px">Aucun message</div>`;return`<div class="msgl">${msgs.map(m=>`<div class="msgit ${!m.lu&&m.aRole===ROLE?'unr':''}"><div class="mav" style="background:${rcolor(m.deRole)}">${(m.deNom||'?').charAt(0)}</div><div style="flex:1;overflow:hidden"><div class="mf">${m.deNom}</div><div class="mpr">${m.sujet}</div></div><div class="mt">${ta(m.ts)}</div></div>`).join('')}</div>`}
+function messages(){const myMsgs=DB.messages.filter(m=>m.aRole===ROLE||m.deRole===ROLE);return`<div class="gmsg"><div class="card" style="height:fit-content"><div class="ch"><div class="cht">✉️ Boîte</div><button class="btn btnp bsm" onclick="newMsg()">✏️ Nouveau</button></div><div class="cb0 msgl">${myMsgs.length===0?`<div style="padding:20px;text-align:center;color:var(--g400);font-size:13px">Aucun message</div>`:myMsgs.slice().reverse().map(m=>`<div class="msgit ${!m.lu&&m.aRole===ROLE?'unr':''}" onclick="openMsg('${m.uid}')"><div class="mav" style="background:${rcolor(m.deRole)}">${(m.deNom||'?').charAt(0)}</div><div style="flex:1;overflow:hidden"><div class="mf">${m.deNom}</div><div class="mpr">${m.sujet}</div></div><div class="mt">${ta(m.ts)}</div></div>`).join('')}</div></div>
+<div class="card" id="msgDet"><div class="cb">${empt('✉️','Sélectionnez un message','Cliquez sur un message','','')}</div></div></div>`}
+function openMsg(id){const m=DB.messages.find(m=>m.uid===id);if(!m)return;m.lu=true;document.getElementById('msgDet').innerHTML=`<div class="ch"><div><div class="cht">${m.sujet}</div><div style="font-size:11px;color:var(--g400);margin-top:2px">De : ${m.deNom} · ${ta(m.ts)}</div></div></div><div class="mth"><div class="mbub"><div class="mbh">${m.deNom}</div><div class="mbb">${m.corps}</div></div>${(m.replies||[]).map(r=>`<div class="mbub ${r.deRole===ROLE?'sent':''}"><div class="mbh">${r.deNom}</div><div class="mbb">${r.corps}</div></div>`).join('')}</div><div class="msgcmp"><textarea id="mRep" placeholder="Répondre..."></textarea><button class="btn btnp bsm" onclick="sendReply('${m.uid}')">📤 Envoyer</button></div>`}
+function sendReply(id){const m=DB.messages.find(m=>m.uid===id);const corps=gv('mRep');if(!corps){toast('Écrivez un message','e');return}if(!m.replies)m.replies=[];m.replies.push({deRole:ROLE,deNom:SU?`${SU.prenom} ${SU.nom}`:RC[ROLE].name,corps,ts:Date.now()});toast('Réponse envoyée','s');openMsg(id)}
+function newMsg(){const dests=[{v:'direction',l:'Direction'},{v:'professeur',l:'Professeurs'},{v:'viesco',l:'Vie scolaire'},{v:'eleve',l:'Élèves'},{v:'parent',l:'Parents'}].filter(d=>d.v!==ROLE);openMod('✉️ Nouveau message',`<div class="fr fr2"><div class="fg"><label>Destinataire(s)</label><select id="mDst">${dests.map(d=>`<option value="${d.v}">${d.l}</option>`).join('')}</select></div><div class="fg"><label>Sujet *</label><input id="mSuj" placeholder="Objet du message"></div></div><div class="fg"><label>Message *</label><textarea id="mCor" placeholder="Votre message..."></textarea></div>`,`<button class="btn btnl" onclick="closeMod()">Annuler</button><button class="btn btnp" onclick="sendMsg()">📤 Envoyer</button>`)}
+async function sendMsg(){const aRole=gvo('mDst'),sujet=gv('mSuj'),corps=gv('mCor');if(!sujet||!corps){toast('Sujet et message requis','e');return}const sN=SU?`${SU.prenom} ${SU.nom}`:RC[ROLE].name;const obj={uid:uid(),de_role:ROLE,de_nom:sN,a_role:aRole,sujet,corps,lu:false,replies:[],ts:Date.now()};await sbPost('messages',obj);DB.messages.push({...obj,deRole:ROLE,deNom:sN,aRole});closeMod();toast('Message envoyé !','s');goPage('messages')}
+
+// ── BULLETINS ──
+function bulletins(){const canCreate=ROLE==='direction';const eleves=DB.comptes.filter(c=>c.role==='eleve');return`${canCreate?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📄 Créer un bulletin</div></div><div class="cb"><div class="fr fr3"><div class="fg"><label>Élève *</label><select id="bEl"><option value="">— Choisir —</option>${eleves.map(e=>`<option value="${e.uid}">${e.prenom} ${e.nom} (${e.classe||'?'})</option>`).join('')}</select></div><div class="fg"><label>Trimestre</label><select id="bTr"><option>1er Trimestre</option><option>2ème Trimestre</option><option>3ème Trimestre</option></select></div><div class="fg"><label>Année</label><input id="bAn" value="2024-2025"></div></div><div class="fg" style="margin-bottom:14px"><label>Appréciation générale</label><textarea id="bAp" placeholder="Appréciation du conseil de classe..."></textarea></div><button class="btn btnp" onclick="saveBul()">📄 Générer</button></div></div>`:''}
+<div class="card"><div class="ch"><div class="cht">📄 Bulletins</div><span class="bd bb">${DB.bulletins.length}</span></div><div class="cb0">${DB.bulletins.length===0?`<div class="cb">${empt('📄','Aucun bulletin','','','')}</div>`:`<table class="tbl"><thead><tr><th>Élève</th><th>Classe</th><th>Trimestre</th><th>Année</th><th>Moy. gén.</th><th>Actions</th></tr></thead><tbody>${DB.bulletins.map(b=>{const moy=calcMoy(b.eleveId);return`<tr><td><strong>${b.eName}</strong></td><td>${b.classe||'—'}</td><td>${b.trimestre}</td><td>${b.annee}</td><td><strong style="color:${moy>=14?'var(--grn)':moy>=10?'var(--org)':'var(--red)'}">${moy>0?moy+'/20':'—'}</strong></td><td style="display:flex;gap:5px"><button class="btn btnl bxs" onclick="viewBul('${b.uid}')">👁️</button><button class="btn btnl bxs" onclick="xpdf()">⬇️ PDF</button>${canCreate?`<button class="btn btnd bxs" onclick="delBul('${b.uid}')">🗑️</button>`:''}</td></tr>`}).join('')}</tbody></table>`}</div></div>`}
+function calcMoy(eId){const ns=DB.notes.filter(n=>n.eleveId===eId);if(!ns.length)return 0;let s=0,sc=0;ns.forEach(n=>{s+=n.val*n.coef;sc+=n.coef});return sc>0?Math.round(s/sc*10)/10:0}
+async function saveBul(){const eId=gvo('bEl');if(!eId){toast('Sélectionnez un élève','e');return}const e=DB.comptes.find(c=>c.uid===eId),tr=gvo('bTr'),an=gv('bAn'),ap=gv('bAp');const obj={uid:uid(),eleve_id:eId,e_name:`${e?.prenom} ${e?.nom}`,classe:e?.classe,trimestre:tr,annee:an,appr:ap,ts:Date.now()};await sbPost('bulletins',obj);DB.bulletins.push({...obj,eleveId:eId,eName:obj.e_name});toast('Bulletin généré !','s');goPage('bulletins')}
+function viewBul(id){const b=DB.bulletins.find(b=>b.uid===id);if(!b)return;const ns=DB.notes.filter(n=>n.eleveId===b.eleveId);const moy=calcMoy(b.eleveId);const mats=[...new Set(ns.map(n=>n.matiere))];openMod(`📄 ${b.eName}`,`<div style="font-size:12px;color:var(--g400);margin-bottom:14px">${b.trimestre} ${b.annee} · ${b.classe||'—'}</div>${mats.length===0?`<div class="ib ib-o">⚠️ Aucune note pour cet élève.</div>`:`<div class="buls"><div class="bulsh">Notes par matière</div><div class="bulrw"><div class="bulc hd">Matière</div><div class="bulc hd">Moy.</div><div class="bulc hd">Coef.</div><div class="bulc hd">Remarque</div></div>${mats.map(mat=>{const mns=ns.filter(n=>n.matiere===mat);const mm=mns.length?Math.round(mns.reduce((s,n)=>s+n.val*n.coef,0)/mns.reduce((s,n)=>s+n.coef,0)*10)/10:0;return`<div class="bulrw"><div class="bulc"><strong>${mat}</strong></div><div class="bulc"><strong style="color:${mm>=14?'var(--grn)':mm>=10?'var(--org)':'var(--red)'}">${mm}/20</strong></div><div class="bulc">—</div><div class="bulc" style="font-size:12px;color:var(--g500)">${mns[0]?.remarque||'—'}</div></div>`}).join('')}</div>`}<div class="bulft"><div><div class="bflb">Moy. générale</div><div class="bfvl">${moy>0?moy+'/20':'—'}</div></div><div style="flex:1"><div class="bflb">Appréciation</div><div style="font-size:13px;color:var(--g700);margin-top:4px;line-height:1.6">${b.appr||'—'}</div></div></div>`,`<button class="btn btnl" onclick="closeMod()">Fermer</button><button class="btn btnp" onclick="xpdf()">⬇️ PDF</button>`)}
+async function delBul(id){if(!confirm('Supprimer ?'))return;await sbDelete('bulletins',`?uid=eq.${id}`);DB.bulletins=DB.bulletins.filter(b=>b.uid!==id);goPage('bulletins')}
+
+// ── DEVOIRS ──
+function devoirs(){const canEdit=['professeur','direction'].includes(ROLE);return`${canEdit?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📤 Publier un devoir / document</div></div><div class="cb"><div class="fr fr3"><div class="fg"><label>Titre *</label><input id="dTi" placeholder="DM n°1"></div><div class="fg"><label>Matière *</label><input id="dMa" placeholder="Mathématiques"></div><div class="fg"><label>Classe *</label><input id="dCl" placeholder="2nde A"></div></div><div class="fr fr3"><div class="fg"><label>Type</label><select id="dTy"><option>Devoir maison</option><option>Cours</option><option>Fiche de révision</option><option>Correction</option><option>Exercices</option></select></div><div class="fg"><label>Date publication</label><input id="dDt" type="date"></div><div class="fg"><label>Date limite</label><input id="dLi" type="date"></div></div><div class="fg" style="margin-bottom:14px"><label>Description / Consignes</label><textarea id="dDs" placeholder="Décrivez le travail attendu..."></textarea></div><button class="btn btnp" onclick="saveDev()">📤 Publier</button></div></div>`:''}
+<div class="card"><div class="ch"><div class="cht">📂 Devoirs & Documents</div><span class="bd bb">${DB.devoirs.length}</span></div><div class="cb0">${DB.devoirs.length===0?`<div class="cb">${empt('📂','Aucun devoir','','','')}</div>`:`<table class="tbl"><thead><tr><th>Titre</th><th>Matière</th><th>Classe</th><th>Type</th><th>Publié</th><th>Limite</th><th></th></tr></thead><tbody>${DB.devoirs.slice().reverse().map(d=>`<tr><td><strong>${d.titre}</strong></td><td>${d.matiere}</td><td>${d.classe}</td><td><span class="bd bb">${d.type}</span></td><td>${fd(d.date)}</td><td>${d.limite?`<span class="bd ${new Date(d.limite)<new Date()?'br':'bo'}">${fd(d.limite)}</span>`:'—'}</td><td style="display:flex;gap:4px"><button class="btn btnl bxs" onclick="toast('Téléchargement...','','')">⬇️</button>${canEdit?`<button class="btn btnd bxs" onclick="delDev('${d.uid}')">🗑️</button>`:''}</td></tr>`).join('')}</tbody></table>`}</div></div>`}
+async function saveDev(){const ti=gv('dTi'),ma=gv('dMa'),cl=gv('dCl'),ty=gvo('dTy'),dt=gv('dDt'),li=gv('dLi'),ds=gv('dDs');if(!ti||!ma||!cl){toast('Titre, matière et classe requis','e');return}const obj={uid:uid(),titre:ti,matiere:ma,classe:cl,type:ty,date:dt,limite:li,descr:ds,ts:Date.now()};await sbPost('devoirs',obj);DB.devoirs.push({...obj,desc:ds});toast(`"${ti}" publié !`,'s');goPage('devoirs')}
+async function delDev(id){if(!confirm('Supprimer ?'))return;await sbDelete('devoirs',`?uid=eq.${id}`);DB.devoirs=DB.devoirs.filter(d=>d.uid!==id);goPage('devoirs')}
+
+// ── SANCTIONS ──
+function sanctions(){const isA=['direction','viesco'].includes(ROLE);const isRO=['eleve','parent'].includes(ROLE);const TYPES=['Avertissement','Retenue','Exclusion de cours','Exclusion établissement','Convocation des parents','Conseil de discipline'];return`${isA?`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">⚠️ Enregistrer une sanction</div></div><div class="cb"><div class="fr fr3"><div class="fg"><label>Élève *</label><input id="sEl" placeholder="Nom de l'élève"></div><div class="fg"><label>Classe *</label><input id="sCl" placeholder="2nde A"></div><div class="fg"><label>Type</label><select id="sTy">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div></div><div class="fr fr3"><div class="fg"><label>Date *</label><input id="sDt" type="date"></div><div class="fg"><label>Donné par</label><input id="sPa" value="${SU?`${SU.prenom} ${SU.nom}`:RC[ROLE].name}"></div><div class="fg"><label>Statut</label><select id="sSt"><option>Active</option><option>Notifiée aux parents</option><option>Planifiée</option><option>Archivée</option></select></div></div><div class="fg" style="margin-bottom:14px"><label>Motif détaillé *</label><textarea id="sMo" placeholder="Décrivez les faits..."></textarea></div><button class="btn btnd" onclick="saveSanct()">⚠️ Enregistrer la sanction</button></div></div>`:''}
+${isRO?`<div class="ib ib-o">⚠️ Sanctions enregistrées vous concernant. Pour toute contestation, contactez la vie scolaire.</div>`:''}
+<div class="card"><div class="ch"><div class="cht">📋 ${isRO?'Mes sanctions':'Toutes les sanctions'}</div><div style="display:flex;gap:8px"><span class="bd br">${DB.sanctions.filter(s=>s.statut!=='Archivée').length} active(s)</span><button class="btn btnl bsm" onclick="xpdf()">⬇️ PDF</button></div></div><div class="cb0">
+${DB.sanctions.length===0?`<div class="cb">${empt(isRO?'✅':'⚠️',isRO?'Aucune sanction':'Aucune sanction enregistrée',isRO?'Bonne continuation !':'','','')}</div>`:`<table class="tbl"><thead><tr><th>Élève</th><th>Classe</th><th>Type</th><th>Date</th><th>Motif</th><th>Par</th><th>Statut</th>${isA?'<th></th>':''}</tr></thead><tbody>${DB.sanctions.map(s=>`<tr><td><strong>${s.eleve}</strong></td><td>${s.classe}</td><td><span class="bd br">${s.type}</span></td><td>${fd(s.date)}</td><td style="max-width:140px;font-size:12px">${s.motif?s.motif.slice(0,55)+(s.motif.length>55?'...':''):'—'}</td><td style="font-size:12px;color:var(--g500)">${s.par||'—'}</td><td><span class="bd ${s.statut==='Active'?'br':s.statut==='Archivée'?'bx':'bo'}">${s.statut}</span></td>${isA?`<td style="display:flex;gap:4px"><button class="btn btnl bxs" onclick="archS('${s.uid}')">📁</button><button class="btn btnd bxs" onclick="delS('${s.uid}')">🗑️</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+</div></div>`}
+async function saveSanct(){const el=gv('sEl'),cl=gv('sCl'),ty=gvo('sTy'),dt=gv('sDt'),pa=gv('sPa'),st=gvo('sSt'),mo=gv('sMo');if(!el||!cl||!dt){toast('Élève, classe et date requis','e');return}const obj={uid:uid(),eleve:el,classe:cl,type:ty,date:dt,par:pa,statut:st,motif:mo,ts:Date.now()};await sbPost('sanctions',obj);DB.sanctions.push(obj);toast(`Sanction enregistrée pour ${el}`,'s');goPage('sanctions')}
+async function archS(id){const s=DB.sanctions.find(s=>s.uid===id);if(s){s.statut='Archivée';await sbPatch('sanctions',`?uid=eq.${id}`,{statut:'Archivée'});toast('Archivée','');goPage('sanctions')}}
+async function delS(id){if(!confirm('Supprimer ?'))return;await sbDelete('sanctions',`?uid=eq.${id}`);DB.sanctions=DB.sanctions.filter(s=>s.uid!==id);goPage('sanctions')}
+
+// ── CONVOCATIONS ──
+function convocations(){const dests=[{v:'all',l:"Tout l'établissement"},{v:'professeur',l:'Professeurs'},{v:'eleve',l:'Élèves'},{v:'parent',l:'Parents'},{v:'viesco',l:'Vie scolaire'},{v:'individuel',l:'Individuel'}];return`<div class="card" style="margin-bottom:16px"><div class="ch"><div class="cht">📨 Créer une convocation officielle</div></div><div class="cb"><div class="fr fr2"><div class="fg"><label>Destinataires</label><select id="cvD">${dests.map(d=>`<option value="${d.v}">${d.l}</option>`).join('')}</select></div><div class="fg"><label>Objet *</label><input id="cvO" placeholder="Conseil de classe — 3ème B"></div></div><div class="fr fr2"><div class="fg"><label>Date de la convocation</label><input id="cvDt" type="date"></div><div class="fg"><label>Heure</label><input id="cvH" type="time"></div></div><div class="fg" style="margin-bottom:14px"><label>Corps du message *</label><textarea id="cvC" style="min-height:110px" placeholder="Madame, Monsieur,&#10;&#10;Vous êtes convoqué(e) à..."></textarea></div><div style="display:flex;gap:8px"><button class="btn btnp" onclick="saveConv()">📨 Envoyer</button><button class="btn btnl" onclick="xpdf()">👁️ Aperçu PDF</button></div></div></div>
+<div class="card"><div class="ch"><div class="cht">📋 Convocations envoyées</div><span class="bd bb">${DB.convocations.length}</span></div><div class="cb0">${DB.convocations.length===0?`<div class="cb">${empt('📨','Aucune convocation','','','')}</div>`:`<table class="tbl"><thead><tr><th>Objet</th><th>Destinataires</th><th>Date conv.</th><th>Heure</th><th>Envoyée</th><th></th></tr></thead><tbody>${DB.convocations.slice().reverse().map(c=>`<tr><td><strong>${c.objet}</strong></td><td><span class="bd bb">${c.dest}</span></td><td>${fd(c.date)}</td><td>${c.heure||'—'}</td><td>${ta(c.ts)}</td><td><button class="btn btnl bxs" onclick="viewConv('${c.uid}')">👁️</button></td></tr>`).join('')}</tbody></table>`}</div></div>`}
+async function saveConv(){const dest=gvo('cvD'),ob=gv('cvO'),dt=gv('cvDt'),h=gvo('cvH'),corps=gv('cvC');if(!ob||!corps){toast('Objet et message requis','e');return}const dL={'all':"Tout l'établissement",professeur:'Professeurs',eleve:'Élèves',parent:'Parents',viesco:'Vie scolaire',individuel:'Individuel'};const obj={uid:uid(),dest:dL[dest]||dest,objet:ob,date:dt,heure:h,corps,ts:Date.now()};await sbPost('convocations',obj);DB.convocations.push(obj);toast(`Convocation "${ob}" envoyée !`,'s');goPage('convocations')}
+function viewConv(id){const c=DB.convocations.find(c=>c.uid===id);if(!c)return;openMod(`📨 ${c.objet}`,`<div style="background:var(--g50);border-radius:var(--rs);padding:16px;font-size:13.5px;line-height:1.7;color:var(--g700);white-space:pre-wrap">${c.corps}</div><div style="margin-top:12px;display:flex;gap:20px;font-size:12px;color:var(--g400)"><span>📅 ${fd(c.date)}</span><span>🕐 ${c.heure||'—'}</span><span>👥 ${c.dest}</span></div>`,`<button class="btn btnl" onclick="closeMod()">Fermer</button><button class="btn btnp" onclick="xpdf()">⬇️ PDF</button>`)}
+
+// ── NOTIFICATIONS ──
+function notifications(){const myN=DB.notifs.filter(n=>!n.role||n.role===ROLE);return`<div class="card"><div class="ch"><div class="cht">🔔 Notifications</div>${myN.length?`<button class="btn btnl bsm" onclick="clearN()">Tout effacer</button>`:''}</div><div class="cb">${myN.length===0?empt('🔔','Aucune notification',"Vous êtes à jour !",'',''):myN.slice().reverse().map(n=>`<div class="noit"><div class="nodt" style="background:${n.type==='s'?'var(--grn)':n.type==='e'?'var(--red)':n.type==='w'?'var(--org)':'var(--blue)'}"></div><div class="notx">${n.tx}</div><div class="notm">${ta(n.date)}</div></div>`).join('')}</div></div>`}
+function clearN(){DB.notifs=DB.notifs.filter(n=>n.role&&n.role!==ROLE);updateND();goPage('notifications')}
+
+// ── STATS ──
+function stats(){const el=DB.comptes.filter(c=>c.role==='eleve').length,pr=DB.comptes.filter(c=>c.role==='professeur').length;const mats=[...new Set(DB.notes.map(n=>n.matiere))];return`<div class="stats s4"><div class="stc stc-b" data-e="👤"><div class="stlb">Élèves</div><div class="stvl">${el}</div><div class="stsb">${[...new Set(DB.comptes.filter(c=>c.role==='eleve'&&c.classe).map(c=>c.classe))].length} classe(s)</div></div><div class="stc stc-g" data-e="📚"><div class="stlb">Professeurs</div><div class="stvl">${pr}</div></div><div class="stc stc-o" data-e="📋"><div class="stlb">Absences</div><div class="stvl">${DB.absences.length}</div><div class="stsb">${DB.absences.filter(a=>a.statut==='Non justifiée').length} non justifiée(s)</div></div><div class="stc stc-r" data-e="⚠️"><div class="stlb">Sanctions</div><div class="stvl">${DB.sanctions.length}</div><div class="stsb">${DB.sanctions.filter(s=>s.statut!=='Archivée').length} active(s)</div></div></div>
+<div class="g2"><div class="card"><div class="ch"><div class="cht">📊 Répartition comptes</div></div><div class="cb">${['eleve','professeur','parent','viesco','direction'].map(r=>{const n=DB.comptes.filter(c=>c.role===r).length;const p=DB.comptes.length?Math.round(n/DB.comptes.length*100):0;return`<div class="pb"><div class="pbl"><span>${RC[r].label}</span><span>${n}</span></div><div class="pbt"><div class="pbf" style="width:${p}%"></div></div></div>`}).join('')}${DB.comptes.length===0?empt('👥','Aucun compte','','',''):''}</div></div>
+<div class="card"><div class="ch"><div class="cht">📋 Absences par statut</div></div><div class="cb">${['Non justifiée','Justifiée — Maladie','Justifiée — RDV médical','En attente'].map(s=>{const n=DB.absences.filter(a=>a.statut===s).length;const p=DB.absences.length?Math.round(n/DB.absences.length*100):0;return`<div class="pb"><div class="pbl"><span style="font-size:12px">${s}</span><span>${n}</span></div><div class="pbt"><div class="pbf" style="width:${p}%;background:${stColor(s)}"></div></div></div>`}).join('')}${DB.absences.length===0?empt('📋','Aucune absence','','',''):''}</div></div></div>
+<div class="card"><div class="ch"><div class="cht">📈 Notes par matière</div></div><div class="cb0">${mats.length===0?`<div class="cb">${empt('📝','Aucune note','','','')}</div>`:`<table class="tbl"><thead><tr><th>Matière</th><th>Notes</th><th>Moyenne</th><th>Min</th><th>Max</th></tr></thead><tbody>${mats.map(mat=>{const ns=DB.notes.filter(n=>n.matiere===mat);const vals=ns.map(n=>n.val);const moy=Math.round(vals.reduce((s,v)=>s+v,0)/vals.length*10)/10;return`<tr><td><strong>${mat}</strong></td><td>${ns.length}</td><td><strong style="color:${moy>=14?'var(--grn)':moy>=10?'var(--org)':'var(--red)'}">${moy}/20</strong></td><td>${Math.min(...vals)}/20</td><td>${Math.max(...vals)}/20</td></tr>`}).join('')}</tbody></table>`}</div></div>`}
+
+// Init
+document.getElementById('lid').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lpw').focus()});
+document.addEventListener('focusin',e=>{if(e.target.type==='date'&&!e.target.value)e.target.value=td()});
+</script>
+</body>
+</html>
